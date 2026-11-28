@@ -41,10 +41,7 @@ public sealed partial class Entry
 
     private static object PlotLayoutToPdf(JsonElement args, bool preview)
     {
-        var doc = Doc();
-        var expectedDrawing = FullPath(Str(args, "expectedDrawing"), ".dwg");
-        if (!string.Equals(doc.Name, expectedDrawing, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("The active drawing changed. Run list_layouts again and confirm the DWG path.");
+        var doc = RequireDrawing(args);
 
         var layoutName = Str(args, "layout");
         var path = FullPath(Str(args, "path"), ".pdf");
@@ -60,13 +57,8 @@ public sealed partial class Entry
         ObjectId layoutId;
         using (var transaction = doc.Database.TransactionManager.StartOpenCloseTransaction())
         {
-            var layouts = (DBDictionary)transaction.GetObject(doc.Database.LayoutDictionaryId, OpenMode.ForRead);
-            if (!layouts.Contains(layoutName))
-                throw new ArgumentException("Paper-space layout not found. Use a name returned by list_layouts.");
-            layoutId = layouts.GetAt(layoutName);
-            var layout = (Layout)transaction.GetObject(layoutId, OpenMode.ForRead);
-            if (layout.ModelType)
-                throw new ArgumentException("Select a paper-space layout. Model space is not supported.");
+            var layout = RequirePaperLayout(transaction, doc.Database, layoutName);
+            layoutId = layout.ObjectId;
             settings.CopyFrom(layout);
             layoutName = layout.LayoutName;
         }
@@ -107,6 +99,26 @@ public sealed partial class Entry
             !string.Equals(Path.GetExtension(path), extension, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException($"An absolute {extension} file path is required.");
         return Path.GetFullPath(path);
+    }
+
+    private static Document RequireDrawing(JsonElement args)
+    {
+        var doc = Doc();
+        var expected = FullPath(Str(args, "expectedDrawing"), ".dwg");
+        if (!string.Equals(doc.Name, expected, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The active drawing changed. Confirm the DWG path before retrying.");
+        return doc;
+    }
+
+    private static Layout RequirePaperLayout(Transaction transaction, Database db, string name)
+    {
+        var layouts = (DBDictionary)transaction.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
+        if (!layouts.Contains(name))
+            throw new ArgumentException("Paper-space layout not found. Use a name returned by list_layouts.");
+        var layout = (Layout)transaction.GetObject(layouts.GetAt(name), OpenMode.ForRead);
+        if (layout.ModelType)
+            throw new ArgumentException("Select a paper-space layout. Model space is not supported here.");
+        return layout;
     }
 
     private static void ConfigurePdfDevice(PlotSettings settings)
@@ -186,18 +198,24 @@ public sealed partial class Entry
         {
             try
             {
-                if (layouts.CurrentLayout != originalLayout) layouts.CurrentLayout = originalLayout;
-                if (wasInFloatingViewport)
-                {
-                    doc.Editor.SwitchToModelSpace();
-                    Application.SetSystemVariable("CVPORT", originalViewport);
-                }
+                RestoreLayout(doc, originalLayout, originalViewport, wasInFloatingViewport);
             }
             finally
             {
                 Application.SetSystemVariable("BACKGROUNDPLOT", backgroundPlot);
             }
         }
+    }
+
+    private static void RestoreLayout(Document doc, string name, short originalViewport, bool wasInFloatingViewport)
+    {
+        var layouts = LayoutManager.Current;
+        if (layouts.CurrentLayout != name) layouts.CurrentLayout = name;
+        if (!wasInFloatingViewport) return;
+        var currentViewport = Convert.ToInt16(Application.GetSystemVariable("CVPORT"));
+        if (currentViewport == originalViewport) return;
+        if (currentViewport == 1) doc.Editor.SwitchToModelSpace();
+        Application.SetSystemVariable("CVPORT", originalViewport);
     }
 
     private static void VerifyPdf(string path)

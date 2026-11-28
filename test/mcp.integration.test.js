@@ -19,7 +19,7 @@ test('MCP advertises polyline edits and validates bulges before bridging', async
 
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-    'apply_drawing_plan', 'cad_call', 'count_modelspace_entities', 'create_block', 'create_drawing_copy', 'delete_entity', 'draw_circle', 'draw_line', 'draw_polyline', 'draw_rectangle', 'get_active_drawing', 'get_bridge_status', 'insert_block', 'inspect_drawing_geometry', 'list_blocks', 'list_layers', 'list_layouts', 'list_modelspace_entities', 'list_tools', 'move_entity', 'open_drawing', 'plot_layout_to_pdf', 'plot_preview', 'preview_drawing_plan', 'save_active_drawing', 'set_entity_layer'
+    'apply_drawing_plan', 'cad_call', 'check_annotation_overlaps', 'count_modelspace_entities', 'create_block', 'create_drawing_copy', 'delete_entity', 'draw_circle', 'draw_line', 'draw_mleader', 'draw_polyline', 'draw_rectangle', 'get_active_drawing', 'get_bridge_status', 'insert_block', 'inspect_drawing_geometry', 'list_blocks', 'list_layers', 'list_layouts', 'list_modelspace_entities', 'list_tools', 'move_entity', 'open_drawing', 'plot_layout_to_pdf', 'plot_preview', 'preview_drawing_plan', 'save_active_drawing', 'set_entity_layer'
   ]);
   const drawing = await client.callTool({ name: 'get_active_drawing', arguments: {} });
   assert.match(drawing.content[0].text, /test\.dwg/);
@@ -43,5 +43,15 @@ test('MCP advertises polyline edits and validates bulges before bridging', async
     const wrongExtension = await client.callTool({ name: tool, arguments: { ...args, path: 'C:/mock/sheet.dwg' } });
     assert.equal(wrongExtension.isError, true);
   }
+
+  const leaderArgs = { expectedDrawing: 'C:/mock/test.dwg', layout: 'Лист 1', arrow: { x: 20, y: 10 },
+    position: { x: 35, y: 15 }, text: 'Отм. +144,025', height: 2.5 };
+  const leader = await client.callTool({ name: 'draw_mleader', arguments: leaderArgs });
+  assert.deepEqual(JSON.parse(leader.content[0].text), { tool: 'draw_mleader', args: leaderArgs });
+  assert.equal((await client.callTool({ name: 'draw_mleader', arguments: { ...leaderArgs, text: ' ' } })).isError, true);
+  const checkArgs = { expectedDrawing: leaderArgs.expectedDrawing, layout: leaderArgs.layout, minOverlap: 0.1, limit: 20 };
+  const check = await client.callTool({ name: 'check_annotation_overlaps', arguments: checkArgs });
+  assert.deepEqual(JSON.parse(check.content[0].text), { tool: 'check_annotation_overlaps', args: checkArgs });
+  assert.equal((await client.callTool({ name: 'check_annotation_overlaps', arguments: { ...checkArgs, minOverlap: -1 } })).isError, true);
 });
 

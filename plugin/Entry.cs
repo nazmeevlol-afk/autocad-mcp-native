@@ -338,6 +338,8 @@ public sealed partial class Entry : IExtensionApplication
         Add("list_layouts", "List paper-space sheets and their saved plot settings in tab order.", "{}", false, _ => ListLayouts());
         Add("plot_preview", "Write a proof PDF of one paper-space sheet using the same setup as final export.", "{expectedDrawing:string, layout:string, path:string}", true, a => PlotLayoutToPdf(a, true));
         Add("plot_layout_to_pdf", "Publish one paper-space sheet to a new PDF using its saved plot settings.", "{expectedDrawing:string, layout:string, path:string}", true, a => PlotLayoutToPdf(a, false));
+        Add("draw_mleader", "Create a native text multileader for an elevation mark in model space or on a named paper sheet.", "{expectedDrawing:string, arrow:point, position:point, text:string, layout?:string, style?:string, layer?:string, height?:number}", true, a => DrawMLeader(a));
+        Add("check_annotation_overlaps", "Find candidate text overlaps on a paper sheet and through supported viewports, without editing the DWG.", "{expectedDrawing:string, layout:string, minOverlap?:number, limit?:int}", false, a => CheckAnnotationOverlaps(a));
 
         return d;
     }

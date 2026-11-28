@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cad-agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Исполнительные схемы по образцу и проверяемые расчёты объёмов работ в AutoCAD через MCP.",
   "author": { "name": "nazmeevlol-afk" },
   "repository": "https://github.com/nazmeevlol-afk/autocad-mcp-native",
@@ -13,7 +13,7 @@
       "interface": {
         "displayName": "CAD Agent",
         "shortDescription": "Исполнительные схемы и объёмы работ",
-        "longDescription": "Создание схем по вашему образцу, предпросмотр и выпуск листов в PDF, измерение геометрии DWG и расчёт объёмов с формулами и источниками данных. Требует локального AutoCAD и установленного моста.",
+        "longDescription": "Создание схем по вашему образцу, мультивыноски для отметок, проверка наложений подписей, выпуск PDF и расчёт объёмов по DWG. Требует локального AutoCAD и установленного моста.",
         "developerName": "nazmeevlol-afk",
         "category": "Productivity",
         "capabilities": ["Read", "Write"],
