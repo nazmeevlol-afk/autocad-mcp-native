@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v8.0": {
-      "AutoCadMcpPluginV2/0.3.3": {
+      "AutoCadMcpPluginV2/0.6.0": {
         "runtime": {
           "AutoCadMcpPluginV2.dll": {}
         }
@@ -14,7 +14,7 @@
     }
   },
   "libraries": {
-    "AutoCadMcpPluginV2/0.3.3": {
+    "AutoCadMcpPluginV2/0.6.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

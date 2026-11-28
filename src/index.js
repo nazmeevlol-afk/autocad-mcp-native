@@ -44,6 +44,11 @@ export function createServer(bridge = requestAutoCad) {
   register('count_modelspace_entities', 'Count model-space entities by DXF type.', { limit: z.number().int().min(1).max(20000).optional() });
   register('list_modelspace_entities', 'List model-space entity handles, DXF types and layers. Use the returned handle for targeted edits.', { limit: z.number().int().min(1).max(1000).optional() });
   register('inspect_drawing_geometry', 'Read drawing units, model-space extents, entity coordinates, dimension values and text without modifying the drawing.', { limit: z.number().int().min(1).max(20000).optional() });
+  register('list_layouts', 'List paper-space sheets and their saved plot settings in tab order. Returns the full drawing path.', {});
+  const layoutPdf = { expectedDrawing: z.string().min(1), layout: z.string().min(1), path: z.string().regex(/\.pdf$/i) };
+  const newFile = { ...edit, destructiveHint: false };
+  register('plot_preview', 'Write a proof PDF of one sheet to a new, absolute PDF path. Open that PDF to preview the same page setup used for final output. Use list_layouts first.', layoutPdf, newFile);
+  register('plot_layout_to_pdf', 'Publish one sheet to a new, absolute PDF path using its saved page setup. Use list_layouts first.', layoutPdf, newFile);
   register('draw_line', 'Draw a line in model space using start/end XYZ coordinates in drawing units.', { start: point, end: point }, edit);
   register('draw_polyline', 'Draw a 2D lightweight polyline with optional bulge arcs. Points are XY drawing units; each bulge controls the outgoing segment.', { points: z.array(z.object({ x: z.number().finite(), y: z.number().finite() })).min(2).max(500), closed: z.boolean().optional(), bulges: z.array(z.number().finite().min(-1000).max(1000)).max(500).optional() }, edit);
   register('draw_circle', 'Draw a circle in model space using center XYZ coordinates and positive radius in drawing units.', { center: point, radius: z.number().finite().positive() }, edit);

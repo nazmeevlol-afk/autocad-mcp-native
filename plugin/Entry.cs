@@ -16,7 +16,7 @@ namespace AutoCadMcpPlugin;
 /// AutoCAD in-process MCP bridge (v0.6.0).
 /// One named pipe, many native operations, self-describing registry.
 /// </summary>
-public sealed class Entry : IExtensionApplication
+public sealed partial class Entry : IExtensionApplication
 {
 #if CAD2020
     private const string PipeName = "AutoCAD_MCP_2020_V2";
@@ -334,6 +334,10 @@ public sealed class Entry : IExtensionApplication
         // ---- transactional plans --------------------------------------------
         Add("preview_drawing_plan", "Validate up to 100 operations without touching the drawing; returns planId.", "{operations:object[]}", false, a => PreviewPlan(a));
         Add("apply_drawing_plan", "Apply a previewed plan in one transaction (rolls back on any error).", "{planId:string}", true, a => ApplyPlan(a));
+
+        Add("list_layouts", "List paper-space sheets and their saved plot settings in tab order.", "{}", false, _ => ListLayouts());
+        Add("plot_preview", "Write a proof PDF of one paper-space sheet using the same setup as final export.", "{expectedDrawing:string, layout:string, path:string}", true, a => PlotLayoutToPdf(a, true));
+        Add("plot_layout_to_pdf", "Publish one paper-space sheet to a new PDF using its saved plot settings.", "{expectedDrawing:string, layout:string, path:string}", true, a => PlotLayoutToPdf(a, false));
 
         return d;
     }
